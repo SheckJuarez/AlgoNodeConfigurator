@@ -5,683 +5,329 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Algorand Node Config Editor</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg-primary: #ffffff;
-    --bg-secondary: #f5f5f4;
-    --bg-tertiary: #eeede9;
-    --bg-info: #e6f1fb;
-    --text-primary: #1a1a1a;
-    --text-secondary: #6b7280;
-    --text-tertiary: #9ca3af;
-    --text-info: #185fa5;
-    --border-tertiary: rgba(0,0,0,0.1);
-    --border-secondary: rgba(0,0,0,0.18);
-    --border-primary: rgba(0,0,0,0.28);
-    --border-info: #b5d4f4;
-    --border-danger: #f7c1c1;
-    --text-danger: #a32d2d;
-    --accent: #1B4B82;
-    --accent-hover: #153d6e;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-    --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#eeede9;--bg-info:#e6f1fb;
+  --tx:#1a1a1a;--tx2:#6b7280;--tx3:#9ca3af;--tx-info:#185fa5;
+  --bd:rgba(0,0,0,0.10);--bd2:rgba(0,0,0,0.18);
+  --bd-info:#b5d4f4;--accent:#1B4B82;--accent2:#153d6e;
+  --r:8px;--r2:12px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'SF Mono','Fira Code','Cascadia Code',Consolas,monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1b;--bg2:#252523;--bg3:#2e2e2c;--bg-info:#0c2540;
+    --tx:#e8e6e1;--tx2:#9b9890;--tx3:#6b6864;--tx-info:#85b7eb;
+    --bd:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.14);
+    --bd-info:#185fa5;--accent:#378add;--accent2:#85b7eb;
   }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg-primary: #1c1c1b;
-      --bg-secondary: #252523;
-      --bg-tertiary: #2e2e2c;
-      --bg-info: #0c2540;
-      --text-primary: #e8e6e1;
-      --text-secondary: #9b9890;
-      --text-tertiary: #6b6864;
-      --text-info: #85b7eb;
-      --border-tertiary: rgba(255,255,255,0.08);
-      --border-secondary: rgba(255,255,255,0.14);
-      --border-primary: rgba(255,255,255,0.22);
-      --border-info: #185fa5;
-      --border-danger: #791f1f;
-      --text-danger: #f09595;
-      --accent: #378add;
-      --accent-hover: #85b7eb;
-    }
-  }
-
-  body {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    color: var(--text-primary);
-    background: var(--bg-secondary);
-    min-height: 100vh;
-    line-height: 1.5;
-  }
-
-  .page {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 3rem;
-  }
-
-  /* Top bar */
-  .topbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 1.5rem;
-    flex-wrap: wrap;
-  }
-
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 600;
-    font-size: 16px;
-    color: var(--text-primary);
-    text-decoration: none;
-  }
-
-  .logo-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .logo-icon svg {
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: white;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .actions {
-    display: flex;
-    gap: 8px;
-    margin-left: auto;
-    flex-wrap: wrap;
-  }
-
-  .btn {
-    padding: 7px 14px;
-    border-radius: var(--radius-md);
-    border: 0.5px solid var(--border-secondary);
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
-    font-family: var(--font-sans);
-    transition: background 0.15s, border-color 0.15s;
-    white-space: nowrap;
-  }
-
-  .btn:hover { background: var(--bg-secondary); }
-  .btn:active { transform: scale(0.98); }
-
-  .btn.primary {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-  }
-
-  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-
-  /* Drop zone */
-  .drop-zone {
-    border: 2px dashed var(--border-secondary);
-    border-radius: var(--radius-lg);
-    padding: 2.5rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    margin-bottom: 1.5rem;
-    background: var(--bg-primary);
-  }
-
-  .drop-zone:hover, .drop-zone.dragover {
-    border-color: var(--accent);
-    background: var(--bg-info);
-  }
-
-  .drop-zone .dz-icon {
-    width: 40px;
-    height: 40px;
-    margin: 0 auto 12px;
-    background: var(--bg-secondary);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 0.5px solid var(--border-tertiary);
-  }
-
-  .drop-zone .dz-icon svg {
-    width: 20px;
-    height: 20px;
-    stroke: var(--text-secondary);
-    fill: none;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .drop-zone p { color: var(--text-secondary); font-size: 14px; }
-  .drop-zone strong { color: var(--text-primary); }
-  .drop-zone .hint { font-size: 12px; color: var(--text-tertiary); margin-top: 6px; }
-
-  /* Summary bar */
-  .summary-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 8px;
-    margin-bottom: 1.5rem;
-  }
-
-  .stat {
-    background: var(--bg-primary);
-    border: 0.5px solid var(--border-tertiary);
-    border-radius: var(--radius-md);
-    padding: 12px 16px;
-  }
-
-  .stat-n { font-size: 22px; font-weight: 600; line-height: 1; }
-  .stat-l { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
-
-  /* Search & filter */
-  .search-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .search-input {
-    flex: 1;
-    min-width: 180px;
-    padding: 8px 12px;
-    border-radius: var(--radius-md);
-    border: 0.5px solid var(--border-secondary);
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font-size: 14px;
-    font-family: var(--font-sans);
-    outline: none;
-    transition: border-color 0.15s;
-  }
-
-  .search-input:focus { border-color: var(--accent); }
-
-  .filter-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-
-  .tab {
-    padding: 5px 12px;
-    border-radius: 20px;
-    border: 0.5px solid var(--border-tertiary);
-    background: transparent;
-    color: var(--text-secondary);
-    cursor: pointer;
-    font-size: 12px;
-    font-family: var(--font-sans);
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-
-  .tab:hover { background: var(--bg-secondary); color: var(--text-primary); }
-
-  .tab.active {
-    background: var(--bg-info);
-    color: var(--text-info);
-    border-color: var(--border-info);
-  }
-
-  /* Sections */
-  .section {
-    margin-bottom: 1rem;
-    border: 0.5px solid var(--border-tertiary);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--bg-primary);
-  }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 16px;
-    background: var(--bg-secondary);
-    cursor: pointer;
-    user-select: none;
-    border-bottom: 0.5px solid var(--border-tertiary);
-    transition: background 0.15s;
-  }
-
-  .section-header:hover { background: var(--bg-tertiary); }
-
-  .section-title { font-weight: 600; font-size: 13px; }
-
-  .section-count {
-    font-size: 12px;
-    color: var(--text-secondary);
-    margin-left: auto;
-  }
-
-  .chevron {
-    font-size: 9px;
-    color: var(--text-secondary);
-    transition: transform 0.2s;
-    display: inline-block;
-  }
-
-  .chevron.open { transform: rotate(90deg); }
-
-  /* Field rows */
-  .field-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.8fr) minmax(0, 2.8fr);
-    align-items: start;
-    gap: 14px;
-    padding: 11px 16px;
-    border-bottom: 0.5px solid var(--border-tertiary);
-    transition: background 0.1s;
-  }
-
-  .field-row:last-child { border-bottom: none; }
-
-  .field-row:hover { background: var(--bg-secondary); }
-
-  .field-row.hidden { display: none; }
-
-  .field-meta { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; }
-
-  .field-label-wrap { display: flex; align-items: center; gap: 6px; }
-
-  .field-label { font-size: 13px; font-weight: 500; word-break: break-word; }
-
-  .modified-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex-shrink: 0;
-    display: none;
-  }
-
-  .field-row.modified .modified-dot { display: block; }
-
-  .field-type {
-    font-size: 11px;
-    color: var(--text-tertiary);
-    background: var(--bg-secondary);
-    padding: 2px 7px;
-    border-radius: 4px;
-    border: 0.5px solid var(--border-tertiary);
-    width: fit-content;
-    font-family: var(--font-mono);
-  }
-
-  /* Inputs */
-  .field-input input[type="text"],
-  .field-input input[type="number"],
-  .field-input select,
-  .field-input textarea {
-    width: 100%;
-    padding: 7px 10px;
-    border-radius: var(--radius-md);
-    border: 0.5px solid var(--border-secondary);
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font-size: 13px;
-    font-family: var(--font-sans);
-    outline: none;
-    transition: border-color 0.15s;
-  }
-
-  .field-input input[type="number"] { font-family: var(--font-mono); }
-
-  .field-input input:focus,
-  .field-input select:focus,
-  .field-input textarea:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(27, 75, 130, 0.12);
-  }
-
-  .field-input textarea {
-    resize: vertical;
-    min-height: 60px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-  }
-
-  /* Toggle */
-  .toggle-wrap { display: flex; align-items: center; gap: 10px; padding-top: 5px; }
-
-  .toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
-
-  .toggle input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-    position: absolute;
-  }
-
-  .slider {
-    position: absolute;
-    inset: 0;
-    background: var(--bg-tertiary);
-    border-radius: 11px;
-    border: 0.5px solid var(--border-secondary);
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-  }
-
-  .toggle input:checked + .slider {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .slider::before {
-    content: '';
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    left: 2px;
-    top: 2px;
-    background: var(--text-secondary);
-    border-radius: 50%;
-    transition: transform 0.2s, background 0.2s;
-  }
-
-  .toggle input:checked + .slider::before {
-    transform: translateX(18px);
-    background: white;
-  }
-
-  .toggle-val {
-    font-size: 13px;
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 12px;
-  }
-
-  /* Field description */
-  .field-desc {
-    font-size: 12px;
-    color: var(--text-secondary);
-    line-height: 1.6;
-  }
-
-  .field-default {
-    font-size: 11px;
-    color: var(--text-tertiary);
-    font-family: var(--font-mono);
-    margin-top: 4px;
-  }
-
-  /* JSON preview */
-  .json-panel {
-    margin-top: 1rem;
-    border: 0.5px solid var(--border-tertiary);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--bg-primary);
-  }
-
-  .json-panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 16px;
-    background: var(--bg-secondary);
-    border-bottom: 0.5px solid var(--border-tertiary);
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  .json-preview {
-    padding: 14px 16px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    overflow: auto;
-    max-height: 400px;
-    white-space: pre;
-    color: var(--text-primary);
-    line-height: 1.6;
-  }
-
-  /* Toast */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(10px);
-    background: var(--text-primary);
-    color: var(--bg-primary);
-    padding: 10px 20px;
-    border-radius: var(--radius-md);
-    font-size: 13px;
-    font-weight: 500;
-    opacity: 0;
-    transition: opacity 0.25s, transform 0.25s;
-    pointer-events: none;
-    z-index: 9999;
-    white-space: nowrap;
-  }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  /* Responsive */
-  @media (max-width: 700px) {
-    .field-row {
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    .actions { width: 100%; }
-    .btn { flex: 1; text-align: center; }
-  }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border-secondary); border-radius: 3px; }
+}
+body{font-family:var(--font);font-size:14px;color:var(--tx);background:var(--bg2);min-height:100vh;line-height:1.5}
+.page{max-width:1120px;margin:0 auto;padding:1.5rem 1rem 3rem}
+
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;color:var(--tx)}
+.logo-icon{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.actions{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.btn{padding:7px 14px;border-radius:var(--r);border:.5px solid var(--bd2);background:var(--bg);color:var(--tx);cursor:pointer;font-size:13px;font-weight:500;font-family:var(--font);transition:background .15s;white-space:nowrap}
+.btn:hover{background:var(--bg2)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent2);border-color:var(--accent2)}
+
+.drop-zone{border:2px dashed var(--bd2);border-radius:var(--r2);padding:2.5rem;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:1.5rem;background:var(--bg)}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent);background:var(--bg-info)}
+.dz-icon{width:40px;height:40px;margin:0 auto 12px;background:var(--bg2);border-radius:10px;display:flex;align-items:center;justify-content:center;border:.5px solid var(--bd)}
+.dz-icon svg{width:20px;height:20px;stroke:var(--tx2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop-zone p{color:var(--tx2)}
+.drop-zone strong{color:var(--tx)}
+.dz-hint{font-size:12px;color:var(--tx3);margin-top:6px}
+
+.summary-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-bottom:1.5rem}
+.stat{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--r);padding:12px 14px}
+.stat-n{font-size:20px;font-weight:600;line-height:1}
+.stat-l{font-size:11px;color:var(--tx2);margin-top:4px}
+
+.search-row{display:flex;align-items:center;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.search-input{flex:1;min-width:180px;padding:8px 12px;border-radius:var(--r);border:.5px solid var(--bd2);background:var(--bg);color:var(--tx);font-size:14px;font-family:var(--font);outline:none;transition:border-color .15s}
+.search-input:focus{border-color:var(--accent)}
+.filter-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{padding:5px 12px;border-radius:20px;border:.5px solid var(--bd);background:transparent;color:var(--tx2);cursor:pointer;font-size:12px;font-family:var(--font);transition:all .15s;white-space:nowrap}
+.tab:hover{background:var(--bg2);color:var(--tx)}
+.tab.active{background:var(--bg-info);color:var(--tx-info);border-color:var(--bd-info)}
+
+.section{margin-bottom:1rem;border:.5px solid var(--bd);border-radius:var(--r2);overflow:hidden;background:var(--bg)}
+.section-header{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--bg2);cursor:pointer;user-select:none;border-bottom:.5px solid var(--bd);transition:background .15s}
+.section-header:hover{background:var(--bg3)}
+.section-title{font-weight:600;font-size:13px}
+.section-count{font-size:12px;color:var(--tx2);margin-left:auto}
+.chevron{font-size:9px;color:var(--tx2);transition:transform .2s;display:inline-block}
+.chevron.open{transform:rotate(90deg)}
+
+.field-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.7fr) minmax(0,2.8fr);align-items:start;gap:14px;padding:11px 16px;border-bottom:.5px solid var(--bd);transition:background .1s}
+.field-row:last-child{border-bottom:none}
+.field-row:hover{background:var(--bg2)}
+.field-row.hidden{display:none}
+.field-row.extra-field{border-left:3px solid var(--accent);padding-left:13px}
+.field-meta{display:flex;flex-direction:column;gap:5px;padding-top:2px}
+.field-label-wrap{display:flex;align-items:center;gap:6px}
+.field-label{font-size:13px;font-weight:500;word-break:break-word}
+.modified-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;display:none}
+.field-row.modified .modified-dot{display:block}
+.field-type{font-size:11px;color:var(--tx3);background:var(--bg2);padding:2px 7px;border-radius:4px;border:.5px solid var(--bd);width:fit-content;font-family:var(--mono)}
+
+.field-input input[type=text],.field-input input[type=number],.field-input textarea,.field-input select{width:100%;padding:7px 10px;border-radius:var(--r);border:.5px solid var(--bd2);background:var(--bg);color:var(--tx);font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s}
+.field-input input[type=number]{font-family:var(--mono)}
+.field-input input:focus,.field-input select:focus,.field-input textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(27,75,130,.1)}
+.field-input textarea{resize:vertical;min-height:60px;font-family:var(--mono);font-size:12px}
+
+.toggle-wrap{display:flex;align-items:center;gap:10px;padding-top:5px}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.slider{position:absolute;inset:0;background:var(--bg3);border-radius:11px;border:.5px solid var(--bd2);cursor:pointer;transition:background .2s,border-color .2s}
+.toggle input:checked+.slider{background:var(--accent);border-color:var(--accent)}
+.slider::before{content:'';position:absolute;width:16px;height:16px;left:2px;top:2px;background:var(--tx2);border-radius:50%;transition:transform .2s,background .2s}
+.toggle input:checked+.slider::before{transform:translateX(18px);background:#fff}
+.toggle-val{font-size:12px;color:var(--tx2);font-family:var(--mono)}
+
+.field-desc{font-size:12px;color:var(--tx2);line-height:1.6}
+.field-default{font-size:11px;color:var(--tx3);font-family:var(--mono);margin-top:4px}
+
+.unknown-badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bg-info);color:var(--tx-info);border:.5px solid var(--bd-info);margin-left:8px;font-weight:500}
+
+.json-panel{margin-top:1rem;border:.5px solid var(--bd);border-radius:var(--r2);overflow:hidden;background:var(--bg)}
+.json-panel-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg2);border-bottom:.5px solid var(--bd);font-size:13px;font-weight:500}
+.json-preview{padding:14px 16px;font-family:var(--mono);font-size:12px;overflow:auto;max-height:400px;white-space:pre;color:var(--tx);line-height:1.6}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:var(--r);font-size:13px;font-weight:500;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:9999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:680px){.field-row{grid-template-columns:1fr;gap:8px}.actions{width:100%}.btn{flex:1;text-align:center}}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
 </style>
 </head>
 <body>
-
 <div class="page">
 
-  <!-- Header -->
-  <div class="topbar">
-    <div class="logo">
-      <div class="logo-icon">
-        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      </div>
-      Algorand node config editor
-    </div>
-    <div class="actions">
-      <button class="btn" onclick="document.getElementById('file-input').click()">Load config.json</button>
-      <input type="file" id="file-input" accept=".json" style="display:none">
-      <button class="btn" onclick="loadDefaults()">Load defaults</button>
-      <button class="btn" onclick="togglePreview()">Preview JSON</button>
-      <button class="btn primary" onclick="saveConfig()">Save config.json</button>
-    </div>
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    Algorand node config editor
   </div>
-
-  <!-- Drop zone -->
-  <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
-    <div class="dz-icon">
-      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-    </div>
-    <p><strong>Drop your config.json here</strong> or click to browse</p>
-    <p class="hint">Located in your Algorand node data directory · algod config.json</p>
+  <div class="actions">
+    <button class="btn" onclick="document.getElementById('file-input').click()">Load config.json</button>
+    <input type="file" id="file-input" accept=".json" style="display:none">
+    <button class="btn" onclick="loadDefaults()">Load defaults</button>
+    <button class="btn" onclick="togglePreview()">Preview JSON</button>
+    <button class="btn primary" onclick="saveConfig()">Save config.json</button>
   </div>
-
-  <!-- Summary stats (hidden until loaded) -->
-  <div id="summary" style="display:none">
-    <div class="summary-bar">
-      <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">total fields</div></div>
-      <div class="stat"><div class="stat-n" id="s-modified">0</div><div class="stat-l">modified</div></div>
-      <div class="stat"><div class="stat-n" id="s-bool">0</div><div class="stat-l">toggles</div></div>
-      <div class="stat"><div class="stat-n" id="s-num">0</div><div class="stat-l">numbers</div></div>
-      <div class="stat"><div class="stat-n" id="s-str">0</div><div class="stat-l">strings</div></div>
-    </div>
-  </div>
-
-  <!-- Search & filter -->
-  <div class="search-row">
-    <input class="search-input" type="text" id="search-box" placeholder="Search fields by name or description…" oninput="filterFields()">
-    <div class="filter-tabs">
-      <button class="tab active" onclick="setFilter('all',this)">All</button>
-      <button class="tab" onclick="setFilter('bool',this)">Toggles</button>
-      <button class="tab" onclick="setFilter('number',this)">Numbers</button>
-      <button class="tab" onclick="setFilter('string',this)">Strings</button>
-      <button class="tab" onclick="setFilter('modified',this)">Modified</button>
-    </div>
-  </div>
-
-  <!-- Field sections -->
-  <div id="sections-container"></div>
-
-  <!-- JSON preview panel -->
-  <div class="json-panel" id="json-panel" style="display:none">
-    <div class="json-panel-header">
-      <span>config.json preview</span>
-      <button class="btn" style="padding:4px 10px;font-size:12px" onclick="copyJSON()">Copy</button>
-    </div>
-    <div class="json-preview" id="json-preview"></div>
-  </div>
-
 </div>
 
+<div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+  <div class="dz-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+  <p><strong>Drop your config.json here</strong> or click to browse</p>
+  <p class="dz-hint">Located in your Algorand node data directory &middot; algod config.json</p>
+</div>
+
+<div id="summary" style="display:none">
+  <div class="summary-bar">
+    <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">total fields</div></div>
+    <div class="stat"><div class="stat-n" id="s-modified">0</div><div class="stat-l">modified</div></div>
+    <div class="stat"><div class="stat-n" id="s-extra">0</div><div class="stat-l">extra (from file)</div></div>
+    <div class="stat"><div class="stat-n" id="s-bool">0</div><div class="stat-l">toggles</div></div>
+    <div class="stat"><div class="stat-n" id="s-num">0</div><div class="stat-l">numbers</div></div>
+    <div class="stat"><div class="stat-n" id="s-str">0</div><div class="stat-l">strings</div></div>
+  </div>
+</div>
+
+<div class="search-row">
+  <input class="search-input" type="text" id="search-box" placeholder="Search fields by name or description…" oninput="filterFields()">
+  <div class="filter-tabs">
+    <button class="tab active" onclick="setFilter('all',this)">All</button>
+    <button class="tab" onclick="setFilter('bool',this)">Toggles</button>
+    <button class="tab" onclick="setFilter('number',this)">Numbers</button>
+    <button class="tab" onclick="setFilter('string',this)">Strings</button>
+    <button class="tab" onclick="setFilter('modified',this)">Modified</button>
+    <button class="tab" onclick="setFilter('extra',this)">Extra</button>
+  </div>
+</div>
+
+<div id="sections-container"></div>
+
+<div class="json-panel" id="json-panel" style="display:none">
+  <div class="json-panel-header">
+    <span>config.json preview</span>
+    <button class="btn" style="padding:4px 10px;font-size:12px" onclick="copyJSON()">Copy</button>
+  </div>
+  <div class="json-preview" id="json-preview"></div>
+</div>
+
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ─────────────────────────────────────────────
-   Schema — field definitions with types, defaults and descriptions
-   ───────────────────────────────────────────── */
+/* =====================================================
+   SCHEMA  — all known Local config fields
+   Sourced from go-algorand config/local_defaults.go
+   and the Local struct in config.go
+   ===================================================== */
 const SCHEMA = [
-  { section: "General", fields: [
-    { key: "Version",             type: "number",   default: 21,    desc: "Config schema version; used during automatic migration between versions." },
-    { key: "Archival",            type: "bool",     default: false, desc: "Retain a full copy of the ledger. Archival nodes can be used to populate an indexer. Non-archival nodes keep only the last ~1000 blocks." },
-    { key: "GossipFanout",        type: "number",   default: 4,     desc: "Number of peers to broadcast outgoing gossip messages to." },
-    { key: "NetAddress",          type: "string",   default: "",    desc: "Address to listen on for incoming peer connections. Set to :4160 (MainNet) or :4161 (TestNet) to act as a relay." },
-    { key: "ReconnectTime",       type: "duration", default: 60000000000, desc: "Time to wait before reconnecting to a peer after a dropped connection (nanoseconds)." },
-    { key: "PublicAddress",       type: "string",   default: "",    desc: "Publicly advertised address for inbound connections. Leave empty to auto-detect." },
-    { key: "MaxConnectionsPerIP", type: "number",   default: 30,    desc: "Maximum simultaneous connections allowed from a single IP address." },
-    { key: "DisableNetworking",   type: "bool",     default: false, desc: "Disable all network activity. Useful for offline signing or airgapped nodes." },
+  { section:"General", fields:[
+    { key:"Version",              type:"number",   default:21,    desc:"Config schema version — used during automatic migration between versions." },
+    { key:"Archival",             type:"bool",     default:false, desc:"Retain a full copy of the ledger. Required for relay nodes and indexer sources." },
+    { key:"GossipFanout",         type:"number",   default:4,     desc:"Number of peers to broadcast outgoing gossip messages to." },
+    { key:"NetAddress",           type:"string",   default:"",    desc:"Address to listen on for incoming peer connections (e.g. :4160 for MainNet relay)." },
+    { key:"ReconnectTime",        type:"duration", default:60000000000, desc:"Time (nanoseconds) to wait before reconnecting to a dropped peer." },
+    { key:"PublicAddress",        type:"string",   default:"",    desc:"Address advertised to the network for inbound connections. Auto-detected if empty." },
+    { key:"MaxConnectionsPerIP",  type:"number",   default:30,    desc:"Maximum simultaneous connections from a single IP address." },
+    { key:"DisableNetworking",    type:"bool",     default:false, desc:"Disable all network activity. Useful for offline signing or airgapped nodes." },
+    { key:"IncomingConnectionsLimit", type:"number", default:800, desc:"Maximum simultaneous inbound connections (0 = unlimited, -1 = disable inbound)." },
+    { key:"BroadcastConnectionsLimit", type:"number", default:-1, desc:"Maximum peers to use for broadcasting (-1 = no limit)." },
+    { key:"AnnounceParticipationKey", type:"bool", default:true,  desc:"Advertise participation key presence so peers can forward agreement messages." },
+    { key:"PriorityPeers",        type:"string",   default:"",    desc:"JSON object mapping peer addresses to priority levels for connection selection." },
+    { key:"TLSRootCA",            type:"string",   default:"",    desc:"Path to a CA certificate bundle used to verify TLS peers." },
+    { key:"ForceRelayMessages",   type:"bool",     default:false, desc:"Always relay messages even when not configured as a relay node." },
   ]},
-  { section: "Performance", fields: [
-    { key: "BaseLoggerDebugLevel",              type: "number", default: 4,      desc: "Log level: 1=Debug, 2=Info, 3=Warn, 4=Error, 5=Critical." },
-    { key: "IncomingMessageFilterBucketCount",  type: "number", default: 5,      desc: "Number of buckets for the incoming-message duplicate filter." },
-    { key: "IncomingMessageFilterBucketSize",   type: "number", default: 512,    desc: "Size of each incoming-message filter bucket." },
-    { key: "OutgoingMessageFilterBucketCount",  type: "number", default: 3,      desc: "Number of buckets for the outgoing-message duplicate filter." },
-    { key: "OutgoingMessageFilterBucketSize",   type: "number", default: 128,    desc: "Size of each outgoing-message filter bucket." },
-    { key: "TxPoolSize",                        type: "number", default: 75000,  desc: "Maximum number of pending transactions held in the local pool." },
-    { key: "TxSyncIntervalSeconds",             type: "number", default: 60,     desc: "How often (seconds) to sync the transaction pool with peers." },
-    { key: "TxSyncTimeoutSeconds",              type: "number", default: 30,     desc: "Timeout (seconds) for a single transaction sync round." },
-    { key: "EnableAssembleStats",               type: "bool",   default: false,  desc: "Collect and log block-assembly performance statistics." },
-    { key: "EnableProcessBlockStats",           type: "bool",   default: false,  desc: "Collect and log block-processing performance statistics." },
-    { key: "EnableIncomingMessageFilter",       type: "bool",   default: false,  desc: "Drop duplicate incoming messages using a Bloom-filter-style cache." },
-    { key: "EnableOutgoingNetworkMessageFiltering", type: "bool", default: true, desc: "Drop duplicate outgoing messages to reduce redundant network traffic." },
+  { section:"Performance & Tuning", fields:[
+    { key:"BaseLoggerDebugLevel",    type:"number", default:4,       desc:"Log level: 1=Debug 2=Info 3=Warn 4=Error 5=Critical." },
+    { key:"TxPoolSize",              type:"number", default:75000,   desc:"Maximum pending transactions in the local pool." },
+    { key:"TxPoolExponentialIncreaseFactor", type:"number", default:2, desc:"Factor for exponential tx-pool size growth under load." },
+    { key:"TxSyncIntervalSeconds",   type:"number", default:60,      desc:"How often (seconds) to sync the transaction pool with peers." },
+    { key:"TxSyncTimeoutSeconds",    type:"number", default:30,      desc:"Timeout (seconds) for a single transaction sync round." },
+    { key:"TxSyncServeResponseSize", type:"number", default:1000000, desc:"Max bytes to serve per transaction sync response." },
+    { key:"IncomingMessageFilterBucketCount",  type:"number", default:5,   desc:"Buckets for the incoming-message duplicate filter." },
+    { key:"IncomingMessageFilterBucketSize",   type:"number", default:512, desc:"Size of each incoming-message filter bucket." },
+    { key:"OutgoingMessageFilterBucketCount",  type:"number", default:3,   desc:"Buckets for the outgoing-message duplicate filter." },
+    { key:"OutgoingMessageFilterBucketSize",   type:"number", default:128, desc:"Size of each outgoing-message filter bucket." },
+    { key:"EnableIncomingMessageFilter",       type:"bool",   default:false, desc:"Drop duplicate incoming messages using a Bloom-filter cache." },
+    { key:"EnableOutgoingNetworkMessageFiltering", type:"bool", default:true, desc:"Drop duplicate outgoing messages to reduce redundant network traffic." },
+    { key:"MaxBlockHistoryLookback",  type:"number", default:0,     desc:"Extra rounds of block history to retain beyond the protocol minimum." },
+    { key:"EnableAssembleStats",      type:"bool",   default:false, desc:"Collect and log block-assembly performance statistics." },
+    { key:"EnableProcessBlockStats",  type:"bool",   default:false, desc:"Collect and log block-processing performance statistics." },
+    { key:"SuggestedFeeBlockHistory", type:"number", default:3,     desc:"Rounds of fee history used to compute the suggested fee." },
+    { key:"SuggestedFeeSlidingWindowSize", type:"number", default:50, desc:"Sliding window size (transactions) for suggested fee calculation." },
+    { key:"MaxAcctLookback",          type:"number", default:4,     desc:"Recent rounds of account state kept in memory for fast lookup." },
+    { key:"EnableVoteCompressionRecovery", type:"bool", default:false, desc:"Enable recovery of compressed agreement votes." },
+    { key:"VoteCompressionTableSize", type:"number", default:0,    desc:"Size of the vote compression table (0 = automatic)." },
+    { key:"CatchupBlockValidateMode", type:"number", default:0,    desc:"Block validation mode during catchup: 0=full, bitmask to skip checks. Do not change without guidance." },
   ]},
-  { section: "REST API", fields: [
-    { key: "EndpointAddress",                 type: "string", default: "127.0.0.1:8080", desc: "Address and port for the algod REST API. Use 0.0.0.0:8080 to expose externally (secure with firewall)." },
-    { key: "RestReadTimeoutSeconds",          type: "number", default: 15,   desc: "HTTP read timeout for REST API requests (seconds)." },
-    { key: "RestWriteTimeoutSeconds",         type: "number", default: 120,  desc: "HTTP write timeout for REST API responses (seconds)." },
-    { key: "EnableDeveloperAPI",              type: "bool",   default: false, desc: "Enable extra developer endpoints such as /v2/devmode/blocks/offset." },
-    { key: "EnableExperimentalAPI",           type: "bool",   default: false, desc: "Enable experimental API endpoints — these may change or be removed without notice." },
-    { key: "EnablePrivateNetworkAccessHeader",type: "bool",   default: false, desc: "Include Private-Network-Access CORS headers in responses." },
-    { key: "AgreementIncomingBundlesQueueLength",   type: "number", default: 7,     desc: "Buffer depth for incoming agreement bundle messages." },
-    { key: "AgreementIncomingProposalsQueueLength", type: "number", default: 25,    desc: "Buffer depth for incoming agreement proposal messages." },
-    { key: "AgreementIncomingVotesQueueLength",     type: "number", default: 10000, desc: "Buffer depth for incoming agreement vote messages." },
+  { section:"REST API", fields:[
+    { key:"EndpointAddress",           type:"string", default:"127.0.0.1:8080", desc:"Address for the algod REST API. Use 0.0.0.0:8080 to expose externally (secure with firewall)." },
+    { key:"RestReadTimeoutSeconds",    type:"number", default:15,  desc:"HTTP read timeout for REST requests (seconds)." },
+    { key:"RestWriteTimeoutSeconds",   type:"number", default:120, desc:"HTTP write timeout for REST responses (seconds)." },
+    { key:"EnableDeveloperAPI",        type:"bool",   default:false, desc:"Enable extra developer endpoints e.g. /v2/devmode/blocks/offset." },
+    { key:"EnableExperimentalAPI",     type:"bool",   default:false, desc:"Enable experimental endpoints — may change or be removed without notice." },
+    { key:"EnablePrivateNetworkAccessHeader", type:"bool", default:false, desc:"Include Private-Network-Access CORS headers in responses." },
+    { key:"ConnectionsRateLimitingWindowSeconds", type:"number", default:1,  desc:"Time window (seconds) for inbound connection rate limiting." },
+    { key:"ConnectionsRateLimitingCount",         type:"number", default:60, desc:"Maximum inbound connections allowed per rate-limit window." },
+    { key:"AgreementIncomingBundlesQueueLength",   type:"number", default:7,     desc:"Buffer depth for incoming agreement bundle messages." },
+    { key:"AgreementIncomingProposalsQueueLength", type:"number", default:25,    desc:"Buffer depth for incoming agreement proposal messages." },
+    { key:"AgreementIncomingVotesQueueLength",     type:"number", default:10000, desc:"Buffer depth for incoming agreement vote messages." },
   ]},
-  { section: "Consensus & Agreement", fields: [
-    { key: "DeadlockDetection",     type: "number",   default: 0,            desc: "Deadlock detection threshold in ms. 0=off, positive=log, negative=panic." },
-    { key: "Cadaver",               type: "number",   default: 0,            desc: "Agreement cadaver logging: 0=off, 1=enabled." },
-    { key: "CadaverSizeTarget",     type: "number",   default: 1073741824,   desc: "Target maximum size in bytes for each cadaver log file (default 1 GiB)." },
-    { key: "MaxCatchpointDownloadDuration", type: "duration", default: 7200000000000, desc: "Maximum time allowed to fully download a catchpoint file (nanoseconds)." },
-    { key: "MinCatchpointFileDownloadBytesPerSecond", type: "number", default: 20480, desc: "Minimum acceptable download speed for catchpoint files (bytes/sec). Node aborts if slower." },
+  { section:"Consensus & Agreement", fields:[
+    { key:"DeadlockDetection",     type:"number",   default:0,          desc:"Deadlock detection: 0=off, positive=threshold ms, negative=panic on detection." },
+    { key:"DeadlockDetectionThreshold", type:"number", default:30000,   desc:"Deadlock threshold in ms when DeadlockDetection > 0." },
+    { key:"Cadaver",               type:"number",   default:0,          desc:"Agreement cadaver logging: 0=off, 1=enabled." },
+    { key:"CadaverSizeTarget",     type:"number",   default:1073741824, desc:"Target max size (bytes) for cadaver log files (default 1 GiB)." },
+    { key:"MaxCatchpointDownloadDuration", type:"duration", default:7200000000000, desc:"Maximum time (ns) allowed to fully download a catchpoint file." },
+    { key:"MinCatchpointFileDownloadBytesPerSecond", type:"number", default:20480, desc:"Minimum catchpoint download speed (bytes/s). Node aborts if slower." },
   ]},
-  { section: "Catchpoints & Sync", fields: [
-    { key: "CatchpointInterval",         type: "number", default: 10000, desc: "Generate a catchpoint snapshot every N rounds. 0 = disabled." },
-    { key: "CatchpointFileHistoryLength",type: "number", default: 365,   desc: "Number of catchpoint files to retain on disk." },
-    { key: "EnableLedgerService",        type: "bool",   default: false,  desc: "Serve catchpoint ledger data to peers that request it." },
-    { key: "EnableBlockService",         type: "bool",   default: false,  desc: "Serve historical blocks via the HTTP block-service endpoint." },
-    { key: "EnableGossipBlockService",   type: "bool",   default: true,   desc: "Serve blocks to peers requesting them over the gossip network." },
-    { key: "CatchupParallelBlocks",      type: "number", default: 16,     desc: "Number of blocks to download concurrently during fast catchup." },
-    { key: "CatchupFailurePeerSkipDuration", type: "duration", default: 10000000000, desc: "How long to skip a peer that failed during catchup (nanoseconds)." },
-    { key: "CatchupGossipBlockFetchTimeoutSec", type: "number", default: 4, desc: "Timeout for fetching a block via gossip during catchup (seconds)." },
-    { key: "CatchupHTTPBlockFetchTimeoutSec",   type: "number", default: 4, desc: "Timeout for fetching a block via HTTP during catchup (seconds)." },
-    { key: "EnableCatchupFromArchiveServers",   type: "bool", default: false, desc: "Prefer archive servers as catchup sources when available." },
+  { section:"Catchpoints & Sync", fields:[
+    { key:"CatchpointInterval",          type:"number", default:10000, desc:"Generate a catchpoint every N rounds. 0 = disabled." },
+    { key:"CatchpointFileHistoryLength", type:"number", default:365,   desc:"Number of catchpoint files to retain on disk." },
+    { key:"CatchpointTracking",          type:"number", default:0,     desc:"Catchpoint tracking mode: -1=untracked, 0=auto, 1=tracked, 2=tracked+stored." },
+    { key:"EnableLedgerService",         type:"bool",   default:false, desc:"Serve catchpoint ledger data to requesting peers." },
+    { key:"EnableBlockService",          type:"bool",   default:false, desc:"Serve historical blocks via the HTTP block-service endpoint." },
+    { key:"EnableGossipBlockService",    type:"bool",   default:true,  desc:"Serve blocks to peers requesting them over the gossip network." },
+    { key:"CatchupParallelBlocks",       type:"number", default:16,    desc:"Number of blocks to download concurrently during fast catchup." },
+    { key:"CatchupFailurePeerSkipDuration", type:"duration", default:10000000000, desc:"Time (ns) to skip a peer that failed during catchup." },
+    { key:"CatchupGossipBlockFetchTimeoutSec", type:"number", default:4, desc:"Timeout (seconds) to fetch a block via gossip during catchup." },
+    { key:"CatchupHTTPBlockFetchTimeoutSec",   type:"number", default:4, desc:"Timeout (seconds) to fetch a block via HTTP during catchup." },
+    { key:"EnableCatchupFromArchiveServers",   type:"bool",   default:false, desc:"Prefer archive servers as catchup sources when available." },
+    { key:"MaxCatchupSyncRound",         type:"number", default:0,     desc:"Limit fast catchup to this round number (0 = no limit)." },
   ]},
-  { section: "DNS & Network", fields: [
-    { key: "DNSBootstrapID",             type: "string", default: "<network>.algorand.network", desc: "DNS SRV lookup template for discovering relay nodes. Use <network> as a placeholder." },
-    { key: "DNSSecurityFlags",           type: "number", default: 1,    desc: "DNS security bitmask: 0=none, 1=DNSSEC. Set to 0 if your ISP blocks DNSSEC queries." },
-    { key: "FallbackDNSResolverAddress", type: "string", default: "",   desc: "Fallback DNS resolver IP (e.g. 8.8.8.8) if the system resolver fails." },
-    { key: "EnableP2PHybridMode",        type: "bool",   default: false, desc: "Enable hybrid networking: libp2p P2P alongside the legacy WebSocket transport." },
-    { key: "P2PNetAddress",              type: "string", default: "",   desc: "Listen address for the libp2p P2P layer (e.g. :4190)." },
-    { key: "NetworkProtocolVersion",     type: "string", default: "",   desc: "Override the advertised network protocol version. Leave empty for automatic." },
-    { key: "ConnectionsRateLimitingWindowSeconds", type: "number", default: 1,  desc: "Time window (seconds) for inbound connection rate limiting." },
-    { key: "ConnectionsRateLimitingCount",         type: "number", default: 60, desc: "Maximum inbound connections allowed within the rate-limit window." },
+  { section:"DNS & Networking", fields:[
+    { key:"DNSBootstrapID",        type:"string", default:"<network>.algorand.network?backup=<network>.algorand.net&dedup=<name>.algorand-<network>.(network|net)", desc:"DNS SRV lookup template for discovering relay nodes." },
+    { key:"DNSSecurityFlags",      type:"number", default:1,     desc:"DNS security bitmask: 0=none, 1=DNSSEC SRV, 2=DNSSEC TXT, 4=relay addr, 8=telemetry addr." },
+    { key:"FallbackDNSResolverAddress", type:"string", default:"", desc:"Fallback DNS resolver (e.g. 8.8.8.8) if system resolver fails." },
+    { key:"EnableP2PHybridMode",   type:"bool",   default:false, desc:"Enable hybrid networking: libp2p P2P alongside the legacy WebSocket transport." },
+    { key:"P2PNetAddress",         type:"string", default:"",    desc:"Listen address for the libp2p P2P layer (e.g. :4190)." },
+    { key:"P2PPersistPeerID",      type:"bool",   default:false, desc:"Persist the P2P peer ID to disk so it survives node restarts." },
+    { key:"P2PPrivateKeyLocation", type:"string", default:"",    desc:"Path to the P2P private key file (PEM). Auto-generated if empty." },
+    { key:"NetworkProtocolVersion",type:"string", default:"",    desc:"Override the advertised network protocol version. Empty = automatic." },
+    { key:"EnableTCPKeepAlive",    type:"bool",   default:false, desc:"Enable TCP keep-alive probes on peer connections." },
+    { key:"TCPKeepAliveTime",      type:"duration",default:0,   desc:"TCP keep-alive idle time (ns) before probes begin. 0 = system default." },
+    { key:"DisableLocalhostConnectionRateLimit", type:"bool", default:true, desc:"Skip rate limiting for connections from localhost." },
+    { key:"EnablePingHandler",     type:"bool",   default:true,  desc:"Respond to /ping requests from peers." },
+    { key:"PingIntervalSeconds",   type:"number", default:10,    desc:"Interval (seconds) at which the node pings its peers." },
+    { key:"NetworkPeerRewardsBias",type:"number", default:1,     desc:"Bias toward well-performing peers during connection selection. 0 = disabled." },
   ]},
-  { section: "Storage & Memory", fields: [
-    { key: "MaxAcctLookback",           type: "number", default: 4,      desc: "Number of recent rounds of account state to keep in memory for fast lookup." },
-    { key: "BlockKeepCount",            type: "number", default: 1200,   desc: "Number of blocks retained by a non-archival node." },
-    { key: "LedgerSynchronousMode",     type: "number", default: 2,      desc: "SQLite sync mode for the ledger DB: 0=Off, 1=Normal, 2=Full, 3=Extra." },
-    { key: "ReservedFDs",               type: "number", default: 256,    desc: "File descriptors reserved for non-network I/O (logs, DB, etc.)." },
-    { key: "MaxAPIResourcesPerAccount", type: "number", default: 100000, desc: "Maximum resources (assets, apps) returned per account in API responses." },
-    { key: "MaxAPIBoxPerApplication",   type: "number", default: 100000, desc: "Maximum boxes returned per application in API responses." },
-    { key: "AccountDownloadPeerLookbackDepth", type: "number", default: 0, desc: "Look-back depth (rounds) for account data during peer catchup. 0 = default." },
-    { key: "AccountUpdatesStatsInterval", type: "duration", default: 5000000000, desc: "How often to emit account-update statistics to the log (nanoseconds)." },
+  { section:"Storage & Memory", fields:[
+    { key:"BlockKeepCount",            type:"number", default:1200,   desc:"Number of blocks retained by a non-archival node (0 = disabled)." },
+    { key:"BlockKeepMemCap",           type:"number", default:0,      desc:"Memory cap (bytes) for in-memory block cache (0 = default)." },
+    { key:"LedgerSynchronousMode",     type:"number", default:2,      desc:"SQLite synchronous mode for the ledger DB: 0=Off 1=Normal 2=Full 3=Extra." },
+    { key:"AccountDBOptions",          type:"string", default:"",     desc:"Additional SQLite connection string options for the account database." },
+    { key:"ReservedFDs",               type:"number", default:256,    desc:"File descriptors reserved for non-network I/O (logs, DB, etc.)." },
+    { key:"MaxAPIResourcesPerAccount", type:"number", default:100000, desc:"Maximum resources (assets/apps) returned per account in API responses." },
+    { key:"MaxAPIBoxPerApplication",   type:"number", default:100000, desc:"Maximum boxes returned per application in API responses." },
+    { key:"AccountDownloadPeerLookbackDepth", type:"number", default:0, desc:"Look-back depth (rounds) for account data during peer catchup. 0 = default." },
+    { key:"AccountUpdatesStatsInterval", type:"duration", default:5000000000, desc:"How often (ns) to emit account-update statistics to the log." },
+    { key:"EnableFollowMode",          type:"bool",   default:false,  desc:"Run in follower mode, syncing from a primary algod instance." },
+    { key:"EnableExternalDBPlugin",    type:"bool",   default:false,  desc:"Enable external database plugin support." },
+    { key:"ExternalDBPlugin",          type:"string", default:"",     desc:"Path to the external DB plugin shared library (.so)." },
   ]},
-  { section: "Telemetry & Metrics", fields: [
-    { key: "TelemetryToLog",               type: "bool",   default: true,        desc: "Mirror telemetry events into the local node.log file." },
-    { key: "EnableRequestLogger",          type: "bool",   default: false,       desc: "Log every incoming REST API request for debugging." },
-    { key: "EnableTopAccountsReporting",   type: "bool",   default: false,       desc: "Include top-balance accounts in telemetry payloads." },
-    { key: "EnableMetricReporting",        type: "bool",   default: false,       desc: "Expose a Prometheus-compatible /metrics endpoint." },
-    { key: "NodeExporterListenAddress",    type: "string", default: ":9100",     desc: "Address for the Prometheus node-exporter metrics endpoint." },
-    { key: "NodeExporterPath",             type: "string", default: "./node_exporter", desc: "Filesystem path to the node_exporter binary." },
+  { section:"Telemetry & Metrics", fields:[
+    { key:"TelemetryToLog",            type:"bool",   default:true,       desc:"Mirror telemetry events into the local node.log file." },
+    { key:"EnableRequestLogger",       type:"bool",   default:false,      desc:"Log every incoming REST API request." },
+    { key:"EnableTopAccountsReporting",type:"bool",   default:false,      desc:"Include top-balance accounts in telemetry payloads." },
+    { key:"EnableMetricReporting",     type:"bool",   default:false,      desc:"Expose a Prometheus-compatible /metrics endpoint." },
+    { key:"NodeExporterListenAddress", type:"string", default:":9100",    desc:"Address for the Prometheus metrics endpoint." },
+    { key:"NodeExporterPath",          type:"string", default:"./node_exporter", desc:"Path to the node_exporter binary." },
+    { key:"EnableAgreementReporting",  type:"bool",   default:false,      desc:"Log detailed agreement-layer events to telemetry." },
+    { key:"EnableRuntimeMetrics",      type:"bool",   default:false,      desc:"Expose Go runtime metrics (GC, goroutines) via the metrics endpoint." },
+    { key:"EnableProfiler",            type:"bool",   default:false,      desc:"Expose the Go pprof HTTP profiler on the metrics address." },
   ]},
-  { section: "Participation & Staking", fields: [
-    { key: "ParticipationKeysRefreshInterval", type: "duration", default: 60000000000, desc: "How often to rescan disk for new or rotated participation keys (nanoseconds)." },
-    { key: "DeleteStateProofData",     type: "bool",   default: false, desc: "Delete state-proof data after processing to save disk space. Disables acting as a state-proof provider." },
-    { key: "ForceFetchTransactions",   type: "bool",   default: false, desc: "Always fetch transactions from peers even if they are already in the local pool." },
-    { key: "EnableTxBacklogRateLimiting",         type: "bool",   default: true, desc: "Rate-limit incoming transactions to prevent the backlog from overloading the node." },
-    { key: "TxBacklogReservedCapacityPerPeer",    type: "number", default: 20,   desc: "Number of backlog slots reserved per connected peer." },
-    { key: "TxBacklogServiceRateWindowSeconds",   type: "number", default: 1,    desc: "Time window (seconds) for computing the transaction backlog service rate." },
+  { section:"Transaction Backlog & Rate Limiting", fields:[
+    { key:"EnableTxBacklogRateLimiting",          type:"bool",   default:true,  desc:"Rate-limit incoming transactions to prevent backlog overload." },
+    { key:"EnableTxBacklogAppTxRateLimiting",     type:"bool",   default:true,  desc:"Apply a separate rate limit for application call transactions." },
+    { key:"TxBacklogReservedCapacityPerPeer",     type:"number", default:20,    desc:"Number of backlog slots reserved per connected peer." },
+    { key:"TxBacklogServiceRateWindowSeconds",    type:"number", default:1,     desc:"Window (seconds) for computing the backlog service rate." },
+    { key:"TxBacklogSize",                        type:"number", default:26000, desc:"Size of the transaction backlog queue." },
+    { key:"TxBacklogAppTxPerSecondRate",          type:"number", default:100,   desc:"Max app-call transactions per second per source IP." },
+    { key:"TxBacklogRateLimitingCongestionPct",   type:"number", default:50,    desc:"Queue fill % at which rate limiting activates (0–100)." },
+  ]},
+  { section:"Participation & State Proofs", fields:[
+    { key:"ParticipationKeysRefreshInterval", type:"duration", default:60000000000, desc:"How often (ns) to rescan disk for new or rotated participation keys." },
+    { key:"DeleteStateProofData",       type:"bool",   default:false, desc:"Delete state-proof data after processing to save disk space." },
+    { key:"ForceFetchTransactions",     type:"bool",   default:false, desc:"Always fetch transactions from peers even if already in pool." },
+    { key:"EnableAccountUpdatesStats",  type:"bool",   default:false, desc:"Log account update statistics at each AccountUpdatesStatsInterval." },
   ]},
 ];
 
-/* ─────────────────────────────────────────────
+/* =====================================================
    State
-   ───────────────────────────────────────────── */
-let config = {};
-const defaults = {};
-SCHEMA.forEach(s => s.fields.forEach(f => { defaults[f.key] = f.default; }));
-
+   ===================================================== */
+let config      = {};
+let extraKeys   = [];      // keys in loaded file not found in SCHEMA
 let activeFilter = 'all';
 let previewVisible = false;
 
-/* ─────────────────────────────────────────────
+const defaults    = {};
+const fieldByKey  = {};
+SCHEMA.forEach(s => s.fields.forEach(f => {
+  defaults[f.key]   = f.default;
+  fieldByKey[f.key] = f;
+}));
+
+/* =====================================================
    Bootstrap
-   ───────────────────────────────────────────── */
+   ===================================================== */
 function buildSections(data) {
-  config = Object.assign({}, defaults, data);
+  extraKeys = Object.keys(data).filter(k => !fieldByKey[k]);
+  config    = Object.assign({}, defaults, data);
   document.getElementById('drop-zone').style.display = 'none';
   document.getElementById('summary').style.display = 'block';
   renderAll();
@@ -690,101 +336,149 @@ function buildSections(data) {
 }
 
 function loadDefaults() {
-  buildSections({});
+  extraKeys = [];
+  config    = Object.assign({}, defaults);
+  document.getElementById('drop-zone').style.display = 'none';
+  document.getElementById('summary').style.display = 'block';
+  renderAll();
+  updateSummary();
+  filterFields();
   showToast('Loaded default configuration');
 }
 
-/* ─────────────────────────────────────────────
+/* =====================================================
    Render
-   ───────────────────────────────────────────── */
+   ===================================================== */
 function renderAll() {
   const cont = document.getElementById('sections-container');
   cont.innerHTML = '';
+
   SCHEMA.forEach((sec, si) => {
-    const div = document.createElement('div');
+    const div  = document.createElement('div');
     div.className = 'section';
     div.id = 'sec-' + si;
 
-    const header = document.createElement('div');
-    header.className = 'section-header';
-    header.innerHTML = `<span class="chevron open" id="chev-${si}">&#9654;</span>
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+    hdr.innerHTML = `<span class="chevron open" id="chev-${si}">&#9654;</span>
       <span class="section-title">${sec.section}</span>
-      <span class="section-count" id="sc-${si}">${sec.fields.length} field${sec.fields.length !== 1 ? 's' : ''}</span>`;
-    header.addEventListener('click', () => toggleSection(si));
-    div.appendChild(header);
+      <span class="section-count" id="sc-${si}">${sec.fields.length} field${sec.fields.length!==1?'s':''}</span>`;
+    hdr.addEventListener('click', () => toggleSection(si));
+    div.appendChild(hdr);
 
     const body = document.createElement('div');
     body.className = 'section-body';
     body.id = 'sb-' + si;
-    sec.fields.forEach(f => body.appendChild(buildRow(f)));
+    sec.fields.forEach(f => body.appendChild(buildKnownRow(f)));
     div.appendChild(body);
-
     cont.appendChild(div);
   });
+
+  // Extra fields section
+  if (extraKeys.length > 0) {
+    const div  = document.createElement('div');
+    div.className = 'section';
+    div.id = 'sec-extra';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+    hdr.innerHTML = `<span class="chevron open" id="chev-extra">&#9654;</span>
+      <span class="section-title">Extra Fields <span class="unknown-badge">from your file</span></span>
+      <span class="section-count" id="sc-extra">${extraKeys.length} field${extraKeys.length!==1?'s':''}</span>`;
+    hdr.addEventListener('click', () => toggleSection('extra'));
+    div.appendChild(hdr);
+
+    const body = document.createElement('div');
+    body.className = 'section-body';
+    body.id = 'sb-extra';
+    extraKeys.forEach(k => body.appendChild(buildExtraRow(k)));
+    div.appendChild(body);
+    cont.appendChild(div);
+  }
 }
 
-function buildRow(f) {
+function buildKnownRow(f) {
   const row = document.createElement('div');
   row.className = 'field-row';
-  row.dataset.key = f.key;
-  row.dataset.type = f.type === 'bool' ? 'bool' : (f.type === 'number' || f.type === 'duration') ? 'number' : 'string';
+  row.dataset.key  = f.key;
+  row.dataset.type = (f.type === 'bool') ? 'bool' : (f.type === 'number' || f.type === 'duration') ? 'number' : 'string';
 
   const val = config[f.key] !== undefined ? config[f.key] : f.default;
   if (JSON.stringify(val) !== JSON.stringify(f.default)) row.classList.add('modified');
 
   const typeLabel = f.type === 'duration' ? 'duration (ns)' : f.type;
 
-  let inputHTML = '';
-  if (f.type === 'bool') {
-    inputHTML = `<div class="toggle-wrap">
-      <label class="toggle">
-        <input type="checkbox" ${val ? 'checked' : ''} onchange="onFieldChange('${f.key}', this.checked, this)">
-        <span class="slider"></span>
-      </label>
-      <span class="toggle-val" id="tv-${f.key}">${val ? 'true' : 'false'}</span>
-    </div>`;
-  } else if (f.type === 'number' || f.type === 'duration') {
-    inputHTML = `<input type="number" value="${val}"
-      onchange="onFieldChange('${f.key}', this.value, this)"
-      oninput="onFieldChange('${f.key}', this.value, this)">`;
-  } else {
-    inputHTML = `<input type="text" value="${esc(val)}"
-      onchange="onFieldChange('${f.key}', this.value, this)"
-      oninput="onFieldChange('${f.key}', this.value, this)">`;
-  }
-
   row.innerHTML = `
     <div class="field-meta">
-      <div class="field-label-wrap">
-        <span class="modified-dot"></span>
-        <span class="field-label">${f.key}</span>
-      </div>
+      <div class="field-label-wrap"><span class="modified-dot"></span><span class="field-label">${f.key}</span></div>
       <span class="field-type">${typeLabel}</span>
     </div>
-    <div class="field-input">${inputHTML}</div>
+    <div class="field-input">${makeInput(f.key, f.type, val)}</div>
     <div>
       <div class="field-desc">${f.desc}</div>
       <div class="field-default">default: ${JSON.stringify(f.default)}</div>
     </div>`;
-
   return row;
 }
 
-/* ─────────────────────────────────────────────
-   Field change handler
-   ───────────────────────────────────────────── */
+function buildExtraRow(k) {
+  const val = config[k];
+  const guessedType = (typeof val === 'boolean') ? 'bool' : (typeof val === 'number') ? 'number' : 'string';
+  const row = document.createElement('div');
+  row.className = 'field-row extra-field modified';
+  row.dataset.key   = k;
+  row.dataset.type  = guessedType;
+  row.dataset.extra = '1';
+
+  row.innerHTML = `
+    <div class="field-meta">
+      <div class="field-label-wrap"><span class="modified-dot" style="display:block"></span><span class="field-label">${k}</span></div>
+      <span class="field-type">${guessedType}</span>
+    </div>
+    <div class="field-input">${makeInput(k, guessedType, val)}</div>
+    <div>
+      <div class="field-desc">Field from your config.json not in the current known schema. It is preserved in the output unchanged.</div>
+    </div>`;
+  return row;
+}
+
+function makeInput(key, type, val) {
+  const ek = key.replace(/'/g,"\\'");
+  if (type === 'bool') {
+    return `<div class="toggle-wrap">
+      <label class="toggle">
+        <input type="checkbox" ${val ? 'checked' : ''} onchange="onFieldChange('${ek}',this.checked,this)">
+        <span class="slider"></span>
+      </label>
+      <span class="toggle-val" id="tv-${key}">${val ? 'true' : 'false'}</span>
+    </div>`;
+  } else if (type === 'number' || type === 'duration') {
+    return `<input type="number" value="${val !== undefined && val !== null ? val : ''}"
+      onchange="onFieldChange('${ek}',this.value,this)"
+      oninput="onFieldChange('${ek}',this.value,this)">`;
+  } else {
+    return `<input type="text" value="${escHtml(val !== undefined && val !== null ? String(val) : '')}"
+      onchange="onFieldChange('${ek}',this.value,this)"
+      oninput="onFieldChange('${ek}',this.value,this)">`;
+  }
+}
+
+/* =====================================================
+   Field change
+   ===================================================== */
 function onFieldChange(key, val, el) {
-  const f = SCHEMA.flatMap(s => s.fields).find(f => f.key === key);
+  const f = fieldByKey[key];
+  const t = f ? f.type : ((typeof config[key] === 'boolean') ? 'bool' : (typeof config[key] === 'number') ? 'number' : 'string');
   let parsed = val;
-  if (f.type === 'bool')                           parsed = Boolean(val);
-  else if (f.type === 'number' || f.type === 'duration') parsed = Number(val);
+  if (t === 'bool')                         parsed = Boolean(val);
+  else if (t === 'number' || t === 'duration') parsed = val === '' ? '' : Number(val);
 
   config[key] = parsed;
 
   const row = el.closest('.field-row');
-  row.classList.toggle('modified', JSON.stringify(parsed) !== JSON.stringify(f.default));
+  if (f) row.classList.toggle('modified', JSON.stringify(parsed) !== JSON.stringify(f.default));
 
-  if (f.type === 'bool') {
+  if (t === 'bool') {
     const tv = document.getElementById('tv-' + key);
     if (tv) tv.textContent = val ? 'true' : 'false';
   }
@@ -793,43 +487,50 @@ function onFieldChange(key, val, el) {
   if (previewVisible) updatePreview();
 }
 
-/* ─────────────────────────────────────────────
-   Section collapse
-   ───────────────────────────────────────────── */
+/* =====================================================
+   Section toggle
+   ===================================================== */
 function toggleSection(si) {
   const body = document.getElementById('sb-' + si);
   const chev = document.getElementById('chev-' + si);
-  const open = body.style.display !== 'none';
-  body.style.display = open ? 'none' : '';
-  chev.classList.toggle('open', !open);
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : '';
+  chev.classList.toggle('open', !isOpen);
 }
 
-/* ─────────────────────────────────────────────
-   Search & filter
-   ───────────────────────────────────────────── */
+/* =====================================================
+   Filter & search
+   ===================================================== */
 function filterFields() {
   const q = document.getElementById('search-box').value.toLowerCase();
+
   document.querySelectorAll('.field-row').forEach(row => {
-    const key = row.dataset.key.toLowerCase();
-    const type = row.dataset.type;
-    const desc = row.querySelector('.field-desc') ? row.querySelector('.field-desc').textContent.toLowerCase() : '';
-    const matchSearch = !q || key.includes(q) || desc.includes(q);
-    let matchFilter = true;
-    if (activeFilter === 'bool')     matchFilter = type === 'bool';
-    else if (activeFilter === 'number') matchFilter = type === 'number';
-    else if (activeFilter === 'string') matchFilter = type === 'string';
-    else if (activeFilter === 'modified') matchFilter = row.classList.contains('modified');
-    row.classList.toggle('hidden', !(matchSearch && matchFilter));
+    const key     = row.dataset.key.toLowerCase();
+    const type    = row.dataset.type;
+    const isExtra = !!row.dataset.extra;
+    const descEl  = row.querySelector('.field-desc');
+    const desc    = descEl ? descEl.textContent.toLowerCase() : '';
+
+    const matchQ = !q || key.includes(q) || desc.includes(q);
+    let matchF = true;
+    if      (activeFilter === 'bool')     matchF = type === 'bool';
+    else if (activeFilter === 'number')   matchF = type === 'number';
+    else if (activeFilter === 'string')   matchF = type === 'string';
+    else if (activeFilter === 'modified') matchF = row.classList.contains('modified');
+    else if (activeFilter === 'extra')    matchF = isExtra;
+
+    row.classList.toggle('hidden', !(matchQ && matchF));
   });
 
-  SCHEMA.forEach((_, si) => {
+  [...SCHEMA.map((_, i) => String(i)), 'extra'].forEach(si => {
     const body = document.getElementById('sb-' + si);
     if (!body) return;
-    const visible = body.querySelectorAll('.field-row:not(.hidden)').length;
+    const n   = body.querySelectorAll('.field-row:not(.hidden)').length;
     const cnt = document.getElementById('sc-' + si);
-    if (cnt) cnt.textContent = `${visible} field${visible !== 1 ? 's' : ''}`;
+    if (cnt) cnt.textContent = `${n} field${n!==1?'s':''}`;
     const sec = document.getElementById('sec-' + si);
-    if (sec) sec.style.display = visible === 0 ? 'none' : '';
+    if (sec) sec.style.display = n === 0 ? 'none' : '';
   });
 }
 
@@ -840,37 +541,38 @@ function setFilter(f, btn) {
   filterFields();
 }
 
-/* ─────────────────────────────────────────────
+/* =====================================================
    Summary stats
-   ───────────────────────────────────────────── */
+   ===================================================== */
 function updateSummary() {
   const all = SCHEMA.flatMap(s => s.fields);
-  document.getElementById('s-total').textContent    = all.length;
-  document.getElementById('s-modified').textContent = all.filter(f => JSON.stringify(config[f.key]) !== JSON.stringify(f.default)).length;
-  document.getElementById('s-bool').textContent     = all.filter(f => f.type === 'bool').length;
-  document.getElementById('s-num').textContent      = all.filter(f => f.type === 'number' || f.type === 'duration').length;
-  document.getElementById('s-str').textContent      = all.filter(f => f.type === 'string').length;
+  document.getElementById('s-total').textContent   = all.length + extraKeys.length;
+  document.getElementById('s-modified').textContent= all.filter(f => JSON.stringify(config[f.key]) !== JSON.stringify(f.default)).length;
+  document.getElementById('s-extra').textContent   = extraKeys.length;
+  document.getElementById('s-bool').textContent    = all.filter(f => f.type === 'bool').length;
+  document.getElementById('s-num').textContent     = all.filter(f => f.type === 'number' || f.type === 'duration').length;
+  document.getElementById('s-str').textContent     = all.filter(f => f.type === 'string').length;
 }
 
-/* ─────────────────────────────────────────────
+/* =====================================================
    JSON output
-   ───────────────────────────────────────────── */
+   ===================================================== */
 function getFullConfig() {
   const out = {};
   SCHEMA.flatMap(s => s.fields).forEach(f => {
-    out[f.key] = config[f.key] !== undefined ? config[f.key] : f.default;
+    const v = config[f.key];
+    out[f.key] = (v !== undefined && v !== '') ? v : f.default;
   });
+  extraKeys.forEach(k => { out[k] = config[k]; });
   return out;
 }
 
 function saveConfig() {
   const json = JSON.stringify(getFullConfig(), null, 2);
-  const blob = new Blob([json], { type: 'application/json' });
+  const blob = new Blob([json], { type:'application/json' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
-  a.href = url;
-  a.download = 'config.json';
-  a.click();
+  a.href = url; a.download = 'config.json'; a.click();
   URL.revokeObjectURL(url);
   showToast('config.json downloaded');
 }
@@ -886,13 +588,13 @@ function updatePreview() {
 }
 
 function copyJSON() {
-  const text = JSON.stringify(getFullConfig(), null, 2);
-  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard'));
+  navigator.clipboard.writeText(JSON.stringify(getFullConfig(), null, 2))
+    .then(() => showToast('Copied to clipboard'));
 }
 
-/* ─────────────────────────────────────────────
-   Toast notification
-   ───────────────────────────────────────────── */
+/* =====================================================
+   Toast
+   ===================================================== */
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -900,57 +602,41 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-/* ─────────────────────────────────────────────
+/* =====================================================
    Utilities
-   ───────────────────────────────────────────── */
-function esc(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+   ===================================================== */
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-/* ─────────────────────────────────────────────
-   File input
-   ───────────────────────────────────────────── */
-document.getElementById('file-input').addEventListener('change', function (e) {
+/* =====================================================
+   File input & drag-drop
+   ===================================================== */
+document.getElementById('file-input').addEventListener('change', function(e) {
   const file = e.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      buildSections(JSON.parse(ev.target.result));
-      showToast('Loaded ' + file.name);
-    } catch {
-      showToast('Error: invalid JSON file');
-    }
+  const r = new FileReader();
+  r.onload = ev => {
+    try { buildSections(JSON.parse(ev.target.result)); showToast('Loaded ' + file.name); }
+    catch { showToast('Error: invalid JSON file'); }
   };
-  reader.readAsText(file);
+  r.readAsText(file);
   this.value = '';
 });
 
-/* ─────────────────────────────────────────────
-   Drag & drop
-   ───────────────────────────────────────────── */
 const dz = document.getElementById('drop-zone');
 dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('dragover'); });
 dz.addEventListener('dragleave', ()  => dz.classList.remove('dragover'));
 dz.addEventListener('drop',      e  => {
-  e.preventDefault();
-  dz.classList.remove('dragover');
+  e.preventDefault(); dz.classList.remove('dragover');
   const file = e.dataTransfer.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      buildSections(JSON.parse(ev.target.result));
-      showToast('Loaded ' + file.name);
-    } catch {
-      showToast('Error: invalid JSON file');
-    }
+  const r = new FileReader();
+  r.onload = ev => {
+    try { buildSections(JSON.parse(ev.target.result)); showToast('Loaded ' + file.name); }
+    catch { showToast('Error: invalid JSON file'); }
   };
-  reader.readAsText(file);
+  r.readAsText(file);
 });
 </script>
 </body>
